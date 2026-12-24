@@ -9,6 +9,8 @@ A completely bland, AI-made company website. Every word and every Jack Russell i
 - House ads: `src/components/AdSlot.astro` sits in `BaseLayout`, so every page has one ad slot between the page and the footer. It shows one ad from `src/data/ads.ts`, picked at random on each load. Links carry `utm_source=blandwebsite&utm_medium=house-ad&utm_campaign=cc-for-humans&utm_content=<ad id>`, and GA4 gets `ad_view` and `ad_click` events with the ad id. An empty ads list fails the build. Every ad claim comes from contentcucumber.com.
 - Address and phone are Content Cucumber's real ones, the same as its footer (`src/data/site.ts`, shown in the footer and on `/contact/`, and in the homepage Organization schema). Calls reach the Content Cucumber team. Change them in `site.ts` if Content Cucumber's change.
 
+- Search pop-up: `src/components/SearchPopup.astro` shows one pop-up on a blog post, worded for the search the post was written for (the `gsc-query` marker in the post HTML). The words live in `src/data/popups.ts` and Brent approves each one; a post whose search has no entry shows none. It opens after 5 seconds or 30% down the page, closing it keeps it closed for the visit, and on phones it is a bar at the bottom. Links carry `utm_medium=search-popup` and `utm_content=<popup id>`; GA4 gets `popup_view`, `popup_click` and `popup_close`.
+
 ## Blog
 
 Posts come from two places, merged newest first by `src/utils/posts.ts`:

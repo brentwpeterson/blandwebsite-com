@@ -2,10 +2,11 @@
 import { render } from 'astro:content';
 import SponsorBanner from '../../components/SponsorBanner.astro';
 import MidPostAd from '../../components/MidPostAd.astro';
+import SearchPopup from '../../components/SearchPopup.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { formatDate } from '../../utils/date';
 import { categorySlug, getAllPosts, type Post } from '../../utils/posts';
-import { site } from '../../data/site';
+import { popupFor } from '../../data/popups';
 
 interface Props {
   post: Post;
@@ -20,6 +21,7 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
+const popup = popupFor(post.searchWord);
 // Markdown posts render through astro:content; RequestDesk posts arrive as HTML.
 const Content = post.entry ? (await render(post.entry)).Content : null;
 
@@ -132,4 +134,5 @@ const schema = { '@context': context, '@graph': [blogPosting, faqSchema] };
       </p>
     </div>
   </section>
+  {popup && <SearchPopup popup={popup} />}
 </BaseLayout>

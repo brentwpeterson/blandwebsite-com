@@ -43,6 +43,8 @@ export interface Post {
    * Never empty: a post without one fails the build.
    */
   authors: Author[];
+  /** The Search Console search the post was written for. RequestDesk posts only; picks the pop-up. */
+  searchWord?: string;
 }
 
 export interface Author {
@@ -137,6 +139,12 @@ function bylineAuthors(html: string): Author[] {
   }));
 }
 
+/** The daily job stores the search as <!-- gsc-query: ... --> in the post HTML. */
+function searchWordOf(html: string): string | undefined {
+  const m = /<!-- gsc-query: ([\s\S]*?) -->/.exec(html);
+  return m ? decodeEntities(m[1]).trim() : undefined;
+}
+
 function fromRequestDesk(p: RdPost): Post {
   const { body, qa } = splitQa(p.content ?? '');
   const text = stripHtml(body);
@@ -156,6 +164,7 @@ function fromRequestDesk(p: RdPost): Post {
     featuredImageAlt: p.featured_image_alt || p.title,
     qa,
     authors: bylineAuthors(body),
+    searchWord: searchWordOf(p.content ?? ''),
   };
 }
 

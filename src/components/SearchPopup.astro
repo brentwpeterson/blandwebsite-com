@@ -1,0 +1,227 @@
+---
+/**
+ * One pop-up on a blog post, worded for the post's search word (src/data/popups.ts).
+ * Opens after 5 seconds or 30% of the way down the page, whichever comes first. Closing it
+ * keeps it closed for the rest of the visit. On phones it is a bar at the bottom that leaves
+ * the post readable, because Google can rank a page lower when a pop-up covers it on arrival
+ * from search. Uses <dialog>: Escape, focus and the backdrop come from the browser.
+ */
+import { popupButtons, type Popup } from '../data/popups';
+
+interface Props {
+  popup: Popup;
+}
+const { popup } = Astro.props;
+
+const link = (href: string) => {
+  const u = new URL(href);
+  u.searchParams.set('utm_source', 'blandwebsite');
+  u.searchParams.set('utm_medium', 'search-popup');
+  u.searchParams.set('utm_campaign', 'automated-content');
+  u.searchParams.set('utm_content', popup.id);
+  return u.href;
+};
+---
+
+<dialog class="aw-popup" data-search-popup data-popup-id={popup.id} aria-labelledby="search-popup-title">
+  <div class="aw-popup-box">
+    <button type="button" class="aw-popup-x" data-popup-close aria-label="Close">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+    </button>
+    <div class="aw-popup-text">
+      <h2 id="search-popup-title" class="aw-popup-headline">{popup.headline}</h2>
+      <p class="aw-popup-body">{popup.body}</p>
+      <div class="aw-popup-buttons">
+        <a class="button is-primary" href={link(popupButtons.automate.href)} target="_blank" rel="noopener noreferrer" data-popup-button="automate">{popupButtons.automate.label}</a>
+        <a class="button aw-popup-second" href={link(popupButtons.human.href)} target="_blank" rel="noopener noreferrer" data-popup-button="human">{popupButtons.human.label}</a>
+      </div>
+      <button type="button" class="aw-popup-keep" data-popup-close>Keep reading</button>
+    </div>
+    <img class="aw-popup-dog" src="/popup/jack-russell-peek.webp" alt="" width="600" height="824" />
+  </div>
+</dialog>
+
+<script>
+  const KEY = 'bland_popup_closed';
+  // sessionStorage throws when a browser blocks storage; the pop-up then just shows again.
+  const wasClosed = () => {
+    try { return sessionStorage.getItem(KEY) === '1'; } catch { return false; }
+  };
+  const rememberClosed = () => {
+    try { sessionStorage.setItem(KEY, '1'); } catch { /* storage blocked */ }
+  };
+
+  let stop = () => {};
+  document.addEventListener('astro:before-swap', () => stop());
+
+  // <ClientRouter /> does not re-run this script, so set up on every page load.
+  document.addEventListener('astro:page-load', () => {
+    stop();
+    const popup = document.querySelector<HTMLDialogElement>('[data-search-popup]');
+    if (!popup || wasClosed()) return;
+
+    const track = (event: string, extra: Record<string, string> = {}) => {
+      const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
+      gtag?.('event', event, { popup_id: popup.dataset.popupId, page_path: location.pathname, ...extra });
+    };
+
+    const open = () => {
+      stop();
+      if (popup.open) return;
+      // A phone gets the bottom bar, which must not block the page behind it.
+      if (window.matchMedia('(max-width: 640px)').matches) popup.show();
+      else popup.showModal();
+      track('popup_view');
+    };
+    const onScroll = () => {
+      const height = document.documentElement.scrollHeight - window.innerHeight;
+      if (height > 0 && window.scrollY / height >= 0.3) open();
+    };
+    const timer = window.setTimeout(open, 5000);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    stop = () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('scroll', onScroll);
+    };
+
+    popup.querySelectorAll('[data-popup-close]').forEach((b) => b.addEventListener('click', () => popup.close()));
+    popup.addEventListener('click', (e) => {
+      if (e.target === popup) popup.close(); // the backdrop
+    });
+    popup.addEventListener('close', () => {
+      rememberClosed();
+      track('popup_close');
+    });
+    popup.querySelectorAll<HTMLAnchorElement>('[data-popup-button]').forEach((a) =>
+      a.addEventListener('click', () => track('popup_click', { button: a.dataset.popupButton ?? '' })),
+    );
+  });
+</script>
+
+<style>
+  .aw-popup {
+    width: min(620px, calc(100vw - 3rem));
+    max-width: none;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--aw-text);
+    overflow: visible;
+  }
+  .aw-popup::backdrop {
+    background: rgba(0, 0, 0, 0.65);
+  }
+  .aw-popup-box {
+    position: relative;
+    border: 1px solid var(--aw-border);
+    border-top: 6px solid var(--aw-accent);
+    border-radius: 16px;
+    background-color: var(--aw-ink-raised);
+    box-shadow: 0 24px 70px -12px rgba(0, 0, 0, 0.7);
+  }
+  .aw-popup-text {
+    padding: 2rem 13rem 1.5rem 2rem;
+  }
+  .aw-popup-headline {
+    font-size: 1.65rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+  }
+  .aw-popup-body {
+    line-height: 1.6;
+    opacity: 0.88;
+    margin-bottom: 1.5rem;
+  }
+  .aw-popup-buttons {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+  .aw-popup-second {
+    background: transparent;
+    border: 1px solid var(--aw-border);
+    color: var(--aw-text);
+  }
+  .aw-popup-second:hover {
+    border-color: var(--aw-accent);
+    color: var(--aw-accent);
+  }
+  .aw-popup-keep {
+    margin-top: 1rem;
+    padding: 0.25rem 0;
+    border: 0;
+    background: none;
+    color: var(--aw-muted);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .aw-popup-keep:hover {
+    color: var(--aw-text);
+  }
+  .aw-popup-x {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--aw-border);
+    border-radius: 50%;
+    background-color: var(--aw-ink-soft);
+    color: var(--aw-text);
+    cursor: pointer;
+  }
+  .aw-popup-dog {
+    position: absolute;
+    right: -1rem;
+    bottom: 0.75rem;
+    width: 12rem;
+    height: auto;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  @media (max-width: 640px) {
+    .aw-popup {
+      position: fixed;
+      inset: auto 0 0 0;
+      z-index: 50;
+      width: 100%;
+      margin: 0;
+    }
+    .aw-popup-box {
+      border-width: 4px 0 0;
+      border-radius: 0;
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.5);
+    }
+    .aw-popup-text {
+      padding: 0.9rem 1rem 1rem;
+    }
+    .aw-popup-headline {
+      font-size: 1.05rem;
+      padding-right: 2.75rem;
+    }
+    .aw-popup-body,
+    .aw-popup-keep,
+    .aw-popup-dog {
+      display: none;
+    }
+    .aw-popup-buttons {
+      flex-direction: row;
+      gap: 0.5rem;
+    }
+    .aw-popup-buttons .button {
+      flex: 1;
+      height: auto;
+      padding: 0.6rem 0.5rem;
+      font-size: 0.85rem;
+      white-space: normal;
+    }
+  }
+</style>
