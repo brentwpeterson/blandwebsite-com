@@ -9,7 +9,8 @@ const writers = [
   { name: 'ChatGPT', maker: 'OpenAI', how: 'the Codex command line' },
   { name: 'Gemini', maker: 'Google', how: 'the Antigravity command line' },
 ];
-// Trial price for four posts a month with social. Claude and ChatGPT each picked $99 (2026-11-06); Brent approved.
+// Trial price for 4 to 30 posts a month, no social posts (Brent, 2026-12-24; matches requestdesk.ai/solutions/automated-content/).
+// Claude and ChatGPT each picked $99 on 2026-11-06, for four posts a month with social.
 const trialPrice = '$99';
 ---
 
@@ -68,11 +69,12 @@ const trialPrice = '$99';
 
         <h2 class="title is-3 mt-6" id="trial">Try the experiment on your own blog</h2>
         <p>
-          The same setup can write for your business. The trial is four blog posts a month, each with
-          social posts to go with it, for {trialPrice} a month.
+          The same setup can write for your business. The trial is 4 to 30 blog posts a month for
+          {trialPrice} a month.
         </p>
         <p>
-          The price was set by AI. We asked Claude and ChatGPT separately, and both said {trialPrice}.
+          The price was set by AI. We asked Claude and ChatGPT separately what to charge for four
+          posts a month, and both said {trialPrice}. You can have up to 30 for the same price.
         </p>
         <ul>
           <li>An AI model writes each post, the same way ours get written.</li>
