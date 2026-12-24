@@ -277,55 +277,68 @@ const path = points
     requestAnimationFrame(step);
   }
 
-  // Scroll reveal, count-up, bars and chart start when a section is seen.
-  // Only sections below the fold are hidden first; anything already on screen
-  // stays put, and with reduced motion nothing is hidden at all.
-  const sections = document.querySelectorAll<HTMLElement>('.hype-reveal');
-  if (!reduce && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (!e.isIntersecting) return;
-          const section = e.target as HTMLElement;
-          // Force a style flush so the transition runs from the pending state.
-          void section.offsetWidth;
-          section.classList.remove('hype-pending');
-          section.querySelectorAll<HTMLElement>('[data-hype-count]').forEach(countUp);
-          io.unobserve(section);
-        });
-      },
-      { threshold: 0.2 },
-    );
-    sections.forEach((s) => {
-      if (s.getBoundingClientRect().top > window.innerHeight) s.classList.add('hype-pending');
-      io.observe(s);
-    });
-  }
+  // <ClientRouter /> swaps the page without re-running this script, so everything
+  // starts on astro:page-load (first load and every return to the page) and the
+  // timers stop before the next swap.
+  let timers: number[] = [];
+  document.addEventListener('astro:before-swap', () => {
+    timers.forEach((t) => window.clearInterval(t));
+    timers = [];
+  });
 
-  // Live counters: they go up. That is the feature.
-  const tickers = document.querySelectorAll<HTMLElement>('[data-hype-rate]');
-  const t0 = performance.now();
-  const tick = () => {
-    const secs = (performance.now() - t0) / 1000;
-    tickers.forEach((el) => {
-      el.textContent = format(Math.floor(secs * Number(el.dataset.hypeRate)), 0);
-    });
-  };
-  tick();
-  setInterval(tick, reduce ? 1000 : 100);
+  document.addEventListener('astro:page-load', () => {
+    if (!document.querySelector('[data-hype-countdown]')) return;
 
-  // Countdown to the next local midnight, when the same offer starts again.
-  const countdown = document.querySelector<HTMLElement>('[data-hype-countdown]');
-  if (countdown) {
-    const pad = (n: number) => String(n).padStart(2, '0');
-    const render = () => {
-      const now = new Date();
-      const midnight = new Date(now);
-      midnight.setHours(24, 0, 0, 0);
-      const s = Math.floor((midnight.getTime() - now.getTime()) / 1000);
-      countdown.textContent = `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
+    // Scroll reveal, count-up, bars and chart start when a section is seen.
+    // Only sections below the fold are hidden first; anything already on screen
+    // stays put, and with reduced motion nothing is hidden at all.
+    const sections = document.querySelectorAll<HTMLElement>('.hype-reveal');
+    if (!reduce && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            const section = e.target as HTMLElement;
+            // Force a style flush so the transition runs from the pending state.
+            void section.offsetWidth;
+            section.classList.remove('hype-pending');
+            section.querySelectorAll<HTMLElement>('[data-hype-count]').forEach(countUp);
+            io.unobserve(section);
+          });
+        },
+        { threshold: 0.2 },
+      );
+      sections.forEach((s) => {
+        if (s.getBoundingClientRect().top > window.innerHeight) s.classList.add('hype-pending');
+        io.observe(s);
+      });
+    }
+
+    // Live counters: they go up. That is the feature.
+    const tickers = document.querySelectorAll<HTMLElement>('[data-hype-rate]');
+    const t0 = performance.now();
+    const tick = () => {
+      const secs = (performance.now() - t0) / 1000;
+      tickers.forEach((el) => {
+        el.textContent = format(Math.floor(secs * Number(el.dataset.hypeRate)), 0);
+      });
     };
-    render();
-    setInterval(render, 1000);
-  }
+    tick();
+    timers.push(window.setInterval(tick, reduce ? 1000 : 100));
+
+    // Countdown to the next local midnight, when the same offer starts again.
+    const countdown = document.querySelector<HTMLElement>('[data-hype-countdown]');
+    if (countdown) {
+      const pad = (n: number) => String(n).padStart(2, '0');
+      const render = () => {
+        const now = new Date();
+        const midnight = new Date(now);
+        midnight.setHours(24, 0, 0, 0);
+        const s = Math.floor((midnight.getTime() - now.getTime()) / 1000);
+        countdown.textContent = `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
+      };
+      render();
+      timers.push(window.setInterval(render, 1000));
+    }
+  });
 </script>
