@@ -180,6 +180,8 @@ import waiting from '../assets/images/waiting-by-phone.png';
         { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) },
       );
       if (!res.ok) throw new Error(`HubSpot answered ${res.status}`);
+      // GA4 conversion (key event generate_lead, property 562460582), sent only once HubSpot has the message.
+      (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag?.('event', 'generate_lead', { form_id: 'contact-form', page_path: location.pathname });
       form.reset();
       say('Thanks. A human at Content Cucumber has your message, which makes it the least bland thing we have.');
     } catch (err) {

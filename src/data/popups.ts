@@ -25,7 +25,7 @@ export const popups: Popup[] = [
 ];
 
 export const popupButtons = {
-  automate: { label: 'Automate with RequestDesk', href: 'https://requestdesk.ai/' },
+  automate: { label: 'Automate with RequestDesk', href: 'https://requestdesk.ai/solutions/automated-content/' },
   human: { label: 'Hire a human writer', href: 'https://contentcucumber.com/' },
 } as const;
 
