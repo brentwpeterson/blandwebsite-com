@@ -1,17 +1,14 @@
 ---
-import { Image } from 'astro:assets';
 import CtaBand from '../components/CtaBand.astro';
 import HypeSections from '../components/HypeSections.astro';
-import HypeTyper from '../components/HypeTyper.astro';
 import LatestPosts from '../components/LatestPosts.astro';
-import PageHero from '../components/PageHero.astro';
 import ServiceCard from '../components/ServiceCard.astro';
 import TestimonialCard from '../components/TestimonialCard.astro';
+import VideoHero from '../components/VideoHero.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { services } from '../data/services';
 import { site } from '../data/site';
 import { testimonials } from '../data/testimonials';
-import chairmanPainting from '../assets/images/chairman-oil-painting.png';
 import sarah from '../assets/images/sarah-j-headshot.png';
 
 // WebSite + Organization, both named "Bland Website": Google reads the WebSite
@@ -44,28 +41,18 @@ const featuredServices = services.slice(0, 3);
 ---
 
 <BaseLayout title={site.name} description={site.description} schema={organizationSchema}>
-  <PageHero
-    eyebrow="Innovation · Synergy · Solutions"
+  <VideoHero
     title="Solutions. Powered by AI."
-    subtitle="We are passionate about delivering innovative solutions in today's fast-paced digital landscape. We used a free template and an AI that has read every About Us page on the internet. Nothing here will surprise you. That is the product."
+    src="/video/marlin-welcome-v16.mp4"
+    captions="/video/marlin-welcome-v16.en.vtt"
+    poster="/video/marlin-welcome-poster.jpg"
+    posterAlt="Marlin Blando, Chairman of Bland Website, talks to the camera from his desk with a cigar while a Jack Russell watches"
   >
-    <HypeTyper />
-    <div class="buttons mt-5">
+    <div class="buttons">
       <a class="button is-primary is-medium" href="/contact/">Get Started</a>
       <a class="button is-medium is-light is-outlined" href="/services/">Learn More</a>
     </div>
-
-    <Fragment slot="aside">
-      <Image
-        class="aw-photo"
-        src={chairmanPainting}
-        alt="An oil painting of Marlin Blando, Chairman of Bland Website, in a gray suit and beige tie, smoking a cigar at a mahogany desk with a closed laptop, an empty in-tray and a glass of water."
-        widths={[480, 960]}
-        sizes="(max-width: 768px) 100vw, 480px"
-        loading="eager"
-      />
-    </Fragment>
-  </PageHero>
+  </VideoHero>
 
   <HypeSections />
 
