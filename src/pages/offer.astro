@@ -1,0 +1,182 @@
+---
+/**
+ * No-nav landing page for the $99 a month offer. Same offer and wording as
+ * contentcucumber.com/bland (the page the welcome video's QR code opens), plus
+ * a section saying Content Cucumber delivers the service. Change both together.
+ */
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+import marlin from '../assets/images/marlin-office-offer.jpg';
+
+const included = [
+  { title: '30 blog posts a month', text: 'AI writes the posts in your brand voice, and an AI editing agent reads the drafts.' },
+  { title: 'Social media to one channel', text: 'Your posts go out to one social channel.' },
+  { title: 'A monthly meeting with a human', text: 'You meet with a person from Content Cucumber once a month. Marlin thinks this part is useless.' },
+  { title: 'A quarterly project plan', text: 'You see what we plan to write for the next three months.' },
+  { title: 'Goals run by your GA4 and Google Search Console', text: 'We set goals with you and measure them in your own accounts.' },
+];
+
+const questions = [
+  { q: 'Does a human write my blog posts?', a: 'No. AI writes them at this price. Content Cucumber also has human writers, and you can ask about them in your meeting.' },
+  { q: 'What do you need from me?', a: 'We need your website address and access to your GA4 and Google Search Console, because your goals run on them.' },
+  { q: 'Is Marlin Blando a real person?', a: 'No. AI made Marlin and the Jack Russell. Brent is real.' },
+];
+---
+
+<BaseLayout
+  title="30 blog posts a month for $99"
+  description="30 blog posts a month, social media to one channel and a monthly meeting with a human for $99 a month. Delivered by Content Cucumber."
+  image="/offer-share.jpg"
+  noNav
+  noindex
+>
+  <section class="aw-hero offer-hero">
+    <div class="container offer-grid">
+      <div>
+        <p class="aw-eyebrow mb-3">Bland Website, delivered by Content Cucumber</p>
+        <h1 class="aw-display mb-4">30 blog posts a month for $99</h1>
+        <p class="subtitle is-5">
+          Marlin Blando, Chairman of Bland Website, runs the new internet without humans. Brent
+          insisted on one meeting.
+        </p>
+        <Image
+          class="offer-photo"
+          src={marlin}
+          alt="Marlin Blando in a gray suit holds a cigar beside a room of typists while a Jack Russell looks out from behind his legs"
+          widths={[480, 960, 1344]}
+          sizes="(max-width: 900px) 100vw, 620px"
+          loading="eager"
+        />
+      </div>
+
+      <form id="offer-form" class="offer-form" data-portal={site.hubspot.portalId} data-form={site.hubspot.formId}>
+        <h2 class="title is-4 mb-2">Start for $99 a month</h2>
+        <p class="mb-4">Content Cucumber delivers the service, so your details go to a human there.</p>
+        <div class="field">
+          <label class="label" for="offer-name">Name</label>
+          <input class="input" id="offer-name" name="name" type="text" autocomplete="given-name" required />
+        </div>
+        <div class="field">
+          <label class="label" for="offer-email">Email</label>
+          <input class="input" id="offer-email" name="email" type="email" autocomplete="email" required />
+        </div>
+        <div class="field">
+          <label class="label" for="offer-website">Website</label>
+          <input class="input" id="offer-website" name="website" type="text" inputmode="url" placeholder="yourcompany.com" autocomplete="url" required />
+        </div>
+        <div class="offer-hp" aria-hidden="true">
+          <label for="offer-company">Company</label>
+          <input id="offer-company" name="company" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+        <button class="button is-primary is-fullwidth" type="submit">Start for $99 a month</button>
+        <p class="help">No payment now. A human at Content Cucumber will reply.</p>
+        <p id="offer-form-status" class="aw-form-note" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <section class="section aw-section">
+    <div class="container offer-narrow">
+      <h2 class="title is-2">What you get for $99 a month</h2>
+      <ul class="aw-check-list">
+        {included.map((item) => <li class="mb-4"><strong>{item.title}</strong><br />{item.text}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section aw-section aw-section-alt">
+    <div class="container offer-narrow">
+      <h2 class="title is-2">Content Cucumber does the work</h2>
+      <p class="mb-4">
+        You found the offer on Bland Website. <a href={site.humanUrl}>Content Cucumber</a> delivers
+        it. Their team sets up your account, runs your monthly meeting and writes your quarterly
+        project plan.
+      </p>
+      <p>
+        They are also our arch rival. We have no humans, and the meeting needs one.
+      </p>
+    </div>
+  </section>
+
+  <section class="section aw-section">
+    <div class="container offer-narrow">
+      <h2 class="title is-2">Questions a human would ask</h2>
+      {questions.map((item) => (
+        <div class="mb-5">
+          <h3 class="title is-5 mb-2">{item.q}</h3>
+          <p>{item.a}</p>
+        </div>
+      ))}
+      <a class="button is-primary" href="#offer-form">Start for $99 a month</a>
+      <p class="offer-legal">
+        © {new Date().getFullYear()} {site.name}. Service delivered by Content Cucumber, {site.address}.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .offer-hero { padding: 3.5rem 1.5rem; }
+  .offer-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 3rem; align-items: center; }
+  .offer-photo { display: block; width: 100%; height: auto; border-radius: 0.75rem; }
+  .offer-form { background: var(--aw-ink-raised); border: 1px solid var(--aw-border); border-radius: 0.75rem; padding: 1.75rem; scroll-margin-top: 1.5rem; }
+  .container.offer-narrow { max-width: 46rem; }
+  .offer-legal { margin-top: 3rem; font-size: 0.875rem; color: var(--aw-muted); }
+  .offer-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  @media (max-width: 900px) {
+    .offer-hero { padding: 2rem 1.25rem; }
+    .offer-grid { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  }
+</style>
+
+<script>
+  // Same path as the contact form: HubSpot's public submission API, capture phase so
+  // ClientRouter does not turn the submit into a GET. The form definition has no website
+  // field, so the address travels in the message. Hard fail: the visitor is told.
+  document.addEventListener('submit', async (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || form.id !== 'offer-form') return;
+    event.preventDefault();
+    const status = document.getElementById('offer-form-status');
+    const button = form.querySelector('button[type="submit"]');
+    const data = new FormData(form);
+    const say = (text: string) => { if (status) status.textContent = text; };
+    const thanks = 'Thanks. A human at Content Cucumber has your details and will reply.';
+
+    // Honeypot: people never see this field, bots fill it in.
+    if (String(data.get('company') || '').trim()) {
+      form.reset();
+      say(thanks);
+      return;
+    }
+
+    const payload = {
+      fields: [
+        { objectTypeId: '0-1', name: 'firstname', value: String(data.get('name') || '') },
+        { objectTypeId: '0-1', name: 'email', value: String(data.get('email') || '') },
+        { objectTypeId: '0-1', name: 'message', value: `Interested in: 30 blog posts a month for $99\nWebsite: ${String(data.get('website') || '')}` },
+        { objectTypeId: '0-1', name: 'campaign_code', value: 'blandwebsite-offer' },
+      ],
+      context: { pageUri: window.location.href, pageName: document.title },
+    };
+
+    button?.setAttribute('disabled', '');
+    say('Sending...');
+    try {
+      const res = await fetch(
+        `https://api.hsforms.com/submissions/v3/integration/submit/${form.dataset.portal}/${form.dataset.form}`,
+        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) },
+      );
+      if (!res.ok) throw new Error(`HubSpot answered ${res.status}`);
+      (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag?.('event', 'generate_lead', { form_id: 'offer-form', page_path: location.pathname });
+      form.reset();
+      say(thanks);
+    } catch (err) {
+      console.error('[offer-form]', err);
+      say('That did not send. Check the email address and try again, or call +1-808-210-3611.');
+    } finally {
+      button?.removeAttribute('disabled');
+    }
+  }, true);
+</script>

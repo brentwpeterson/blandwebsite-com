@@ -21,7 +21,8 @@ const sitemapXml = {
 // Theme: Astro Wellness by Domenico Tenace (MIT), https://github.com/DomeT99/astro-wellness
 export default defineConfig({
   site: 'https://blandwebsite.com',
-  integrations: [sitemap(), sitemapXml],
+  // /offer/ is noindex, so it stays out of the sitemap.
+  integrations: [sitemap({ filter: (page) => !page.endsWith('/offer/') }), sitemapXml],
   vite: {
     css: {
       preprocessorOptions: {
