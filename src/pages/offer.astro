@@ -23,6 +23,7 @@ const included = [
 const questions = [
   { q: 'What happens after I pay?', a: 'Someone at Content Cucumber will reach out to set up your first meeting.' },
   { q: 'Does a human write my blog posts?', a: 'No. AI writes them at this price. Content Cucumber also has human writers, and you can ask about them in your meeting.' },
+  { q: 'How do I cancel?', a: 'Email info@contentcucumber.com any time before your next payment and we\'ll cancel it. You won\'t be charged again.' },
   { q: 'What do you need from me?', a: 'We need your website address, access to publish on your website, and access to your GA4 and Google Search Console. If we don\'t connect to your platform yet, we\'ll build the connection.' },
   { q: 'Is Marlin Blando a real person?', a: 'No. AI made Marlin and the Jack Russell. Brent is real.' },
 ];
@@ -60,7 +61,7 @@ const questions = [
           {included.map((item) => <li class="mb-2">{item.title}</li>)}
         </ul>
         <a class="button is-primary is-medium is-fullwidth" href={payUrl}>Start for $99 a month</a>
-        <p class="help">$99 today, then $99 a month. Content Cucumber delivers the service.</p>
+        <p class="help">This is a monthly subscription. $99 today, then $99 every month until you cancel. Content Cucumber delivers the service.</p>
       </div>
     </div>
   </section>
